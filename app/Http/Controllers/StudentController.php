@@ -13,56 +13,23 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->query('search');
-        $sortBy = $request->query('sort_by');
-        $sortDirection = $request->query('sort_direction', 'asc');
-
-        $query = Student::with('user', 'takes.course');
-
-        // Apply search filter
-        if ($search) {
-            $query->whereHas('user', function ($userQuery) use ($search) {
-                $userQuery->where('name', 'like', '%' . $search . '%')
-                          ->orWhere('full_name', 'like', '%' . $search . '%')
-                          ->orWhere('email', 'like', '%' . $search . '%');
-            })->orWhere('entry_year', 'like', '%' . $search . '%');
-        }
-
-        // Apply sorting
-        if ($sortBy) {
-            if (in_array($sortBy, ['name', 'full_name', 'email'])) {
-                $query->join('users', 'students.student_id', '=', 'users.id')
-                      ->orderBy('users.' . $sortBy, $sortDirection)
-                      ->select('students.*'); // Select students.* to avoid ambiguous column issues
-            } else {
-                $query->orderBy($sortBy, $sortDirection);
-            }
-        } else {
-            // Default sort if none specified
-            $query->orderBy('entry_year', 'desc');
-        }
-
-        $students = $query->get();
-
-        return view('students.index', compact('students', 'search', 'sortBy', 'sortDirection'));
+        $students = Student::with('user')->withCount('takes')->get();
+        return view('students.index', compact('students'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('students.create');
+        $student = null;
+        if ($request->ajax()) {
+            return view('students._form', compact('student'));
+        }
+        return view('students.create', compact('student'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('users')->where(function ($query) use ($request) {
-                    return $query->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
-                }),
-            ],
+        $validatedData = $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('users')->where(fn ($query) => $query->whereRaw('LOWER(name) = ?', [strtolower($request->name)]))],
             'full_name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
@@ -70,20 +37,25 @@ class StudentController extends Controller
         ]);
 
         $user = User::create([
-            'name' => strtolower($request->name),
-            'full_name' => $request->full_name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => strtolower($validatedData['name']),
+            'full_name' => $validatedData['full_name'],
+            'email' => $validatedData['email'],
+            'password' => Hash::make($validatedData['password']),
             'role' => 'student',
         ]);
 
-        Student::create([
+        $student = Student::create([
             'student_id' => $user->id,
-            'entry_year' => $request->entry_year,
+            'entry_year' => $validatedData['entry_year'],
         ]);
 
-        return redirect()->route('students.index')
-                        ->with('success','Student created successfully.');
+        if ($request->ajax()) {
+            $student->load('user'); // Eager load user relationship
+            $student->takes_count = 0; // Manually set count for the new student
+            return response()->json(['success' => 'Student created successfully.', 'student' => $student]);
+        }
+
+        return redirect()->route('students.index')->with('success', 'Student created successfully.');
     }
 
     public function show(Student $student)
@@ -92,96 +64,59 @@ class StudentController extends Controller
         return view('students.show', compact('student'));
     }
 
-    public function edit(Student $student)
+    public function edit(Request $request, Student $student)
     {
+        $student->load('user');
+        if ($request->ajax()) {
+            return view('students._form', compact('student'));
+        }
         return view('students.edit', compact('student'));
     }
 
     public function update(Request $request, Student $student)
     {
-        $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('users')->ignore($student->user->id)->where(function ($query) use ($request) {
-                    return $query->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
-                }),
-            ],
+        $user = $student->user;
+        $validatedData = $request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)->where(fn ($query) => $query->whereRaw('LOWER(name) = ?', [strtolower($request->name)]))],
             'full_name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,'.$student->user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'entry_year' => 'required|digits:4|integer|min:1900|max:'.(date('Y')+1),
         ]);
 
-        $user = $student->user;
         $user->update([
-            'name' => strtolower($request->name),
-            'full_name' => $request->full_name,
-            'email' => $request->email,
+            'name' => strtolower($validatedData['name']),
+            'full_name' => $validatedData['full_name'],
+            'email' => $validatedData['email'],
         ]);
 
-        $student->update([
-            'entry_year' => $request->entry_year,
-        ]);
+        $student->update(['entry_year' => $validatedData['entry_year']]);
 
-        return redirect()->route('students.index')
-                        ->with('success','Student updated successfully');
-    }
-
-    public function destroy(Student $student)
-    {
-        $user = $student->user;
-        $student->delete();
-        $user->delete();
-
-        return redirect()->route('students.index')
-                        ->with('success','Student deleted successfully');
-    }
-
-    public function manageCourses(Student $student)
-    {
-        $enrolledCourses = $student->takes()->with('course')->get()->map(function ($take) {
-            return $take->course;
-        });
-
-        $enrolledCourseIds = $enrolledCourses->pluck('course_id')->toArray();
-
-        $availableCourses = \App\Models\Course::whereNotIn('course_id', $enrolledCourseIds)->get();
-
-        return view('students.manage-courses', compact('student', 'enrolledCourses', 'availableCourses'));
-    }
-
-    public function enrollCourse(Request $request, Student $student)
-    {
-        $request->validate([
-            'course_id' => 'required|exists:courses,course_id',
-        ]);
-
-        // Check if student is already enrolled in this course
-        if ($student->takes()->where('course_id', $request->course_id)->exists()) {
-            return back()->with('error', 'Student is already enrolled in this course.');
+        if ($request->ajax()) {
+            // Re-fetch the model from the database to ensure all data is fresh.
+            $freshStudent = Student::with('user')->find($student->student_id);
+            return response()->json(['success' => 'Student updated successfully.', 'student' => $freshStudent]);
         }
 
-        \App\Models\Take::create([
-            'student_id' => $student->student_id,
-            'course_id' => $request->course_id,
-            'enroll_date' => now(),
-        ]);
-
-        return back()->with('success', 'Course enrolled successfully.');
+        return redirect()->route('students.index')->with('success', 'Student updated successfully');
     }
 
-    public function unenrollCourse(Student $student, \App\Models\Course $course)
+    public function destroy(Request $request, Student $student)
     {
-        $take = \App\Models\Take::where('student_id', $student->student_id)
-                                ->where('course_id', $course->course_id)
-                                ->first();
+        try {
+            $user = $student->user;
+            $student->delete();
+            $user->delete();
 
-        if ($take) {
-            $take->delete();
-            return back()->with('success', 'Course unenrolled successfully.');
+            if ($request->ajax()) {
+                return response()->json(['success' => 'Student deleted successfully.']);
+            }
+
+            return redirect()->route('students.index')->with('success', 'Student deleted successfully');
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json(['error' => 'Failed to delete student.'], 500);
+            }
+            return redirect()->route('students.index')->with('error', 'Failed to delete student.');
         }
-
-        return back()->with('error', 'Enrollment not found.');
     }
 }

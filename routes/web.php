@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\Api\EnrollmentController as ApiEnrollmentController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -20,18 +21,21 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::resource('courses', CourseController::class);
-    Route::get('courses/{course}/manage-enrollment', [CourseController::class, 'manageEnrollment'])->name('courses.manageEnrollment');
-    Route::post('courses/{course}/enroll-student', [CourseController::class, 'enrollStudent'])->name('courses.enrollStudent');
-    Route::delete('courses/{course}/unenroll-student/{student}', [CourseController::class, 'unenrollStudent'])->name('courses.unenrollStudent');
     Route::resource('students', StudentController::class);
-    Route::get('students/{student}/manage-courses', [StudentController::class, 'manageCourses'])->name('students.manageCourses');
-    Route::post('students/{student}/enroll-course', [StudentController::class, 'enrollCourse'])->name('students.enrollCourse');
-    Route::delete('students/{student}/unenroll-course/{course}', [StudentController::class, 'unenrollCourse'])->name('students.unenrollCourse');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('enroll', [EnrollmentController::class, 'index'])->name('enroll.index');
     Route::post('enroll', [EnrollmentController::class, 'enroll'])->name('enroll.store');
+});
+
+// API routes for enrollment management modal
+Route::middleware(['auth', 'admin'])->prefix('api')->group(function () {
+    Route::get('/courses/{course}/enrollments', [ApiEnrollmentController::class, 'getEnrollmentsForCourse']);
+    Route::post('/courses/{course}/enrollments', [ApiEnrollmentController::class, 'enrollStudentToCourse']);
+    Route::get('/students/{student}/enrollments', [ApiEnrollmentController::class, 'getEnrollmentsForStudent']);
+    Route::post('/students/{student}/enrollments', [ApiEnrollmentController::class, 'enrollCourseToStudent']);
+    Route::post('/enrollments/bulk-unenroll', [ApiEnrollmentController::class, 'bulkUnenroll']);
 });
 
 

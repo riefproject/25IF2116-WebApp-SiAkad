@@ -17,10 +17,10 @@
                     </x-nav-link>
 
                     @if(Auth::user()->role == 'admin')
-                        <x-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.index')">
+                        <x-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.*')">
                             {{ __('Courses') }}
                         </x-nav-link>
-                        <x-nav-link :href="route('students.index')" :active="request()->routeIs('students.index')">
+                        <x-nav-link :href="route('students.index')" :active="request()->routeIs('students.*')">
                             {{ __('Students') }}
                         </x-nav-link>
                     @else
@@ -55,9 +55,7 @@
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
 
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
+                            <x-dropdown-link id="logout-link" :href="route('logout')">
                                 {{ __('Log Out') }}
                             </x-dropdown-link>
                         </form>
@@ -85,10 +83,10 @@
             </x-responsive-nav-link>
 
             @if(Auth::user()->role == 'admin')
-                <x-responsive-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.index')">
+                <x-responsive-nav-link :href="route('courses.index')" :active="request()->routeIs('courses.*')">
                     {{ __('Courses') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('students.index')" :active="request()->routeIs('students.index')">
+                <x-responsive-nav-link :href="route('students.index')" :active="request()->routeIs('students.*')">
                     {{ __('Students') }}
                 </x-responsive-nav-link>
             @else

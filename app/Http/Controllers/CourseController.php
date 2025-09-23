@@ -14,7 +14,7 @@ class CourseController extends Controller
         $sortBy = $request->query('sort_by');
         $sortDirection = $request->query('sort_direction', 'asc');
 
-        $query = Course::with('takes.student.user');
+        $query = Course::withCount('takes');
 
         // Apply search filter
         if ($search) {
@@ -34,30 +34,36 @@ class CourseController extends Controller
         return view('courses.index', compact('courses', 'search', 'sortBy', 'sortDirection'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('courses.create');
+        $course = null;
+        if ($request->ajax()) {
+            return view('courses._form', compact('course'));
+        }
+        return view('courses.create', compact('course'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validatedData = $request->validate([
             'course_name' => [
-                'required',
-                'string',
-                'max:255',
+                'required', 'string', 'max:255',
                 Rule::unique('courses')->where(function ($query) use ($request) {
                     return $query->where('course_name', $request->course_name)
                                  ->where('credits', $request->credits);
                 }),
             ],
-            'credits' => 'required|integer',
+            'credits' => 'required|integer|min:1',
         ]);
 
-        Course::create($request->all());
+        $course = Course::create($validatedData);
 
-        return redirect()->route('courses.index')
-                        ->with('success','Course created successfully.');
+        if ($request->ajax()) {
+            $course->takes_count = 0; // Manually set count for the new course
+            return response()->json(['success' => 'Course created successfully.', 'course' => $course]);
+        }
+
+        return redirect()->route('courses.index')->with('success', 'Course created successfully.');
     }
 
     public function show(Course $course)
@@ -66,86 +72,50 @@ class CourseController extends Controller
         return view('courses.show', compact('course'));
     }
 
-    public function edit(Course $course)
+    public function edit(Request $request, Course $course)
     {
+        if ($request->ajax()) {
+            return view('courses._form', compact('course'));
+        }
         return view('courses.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
-        $request->validate([
+        $validatedData = $request->validate([
             'course_name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('courses')->ignore($course->id)->where(function ($query) use ($request) {
+                'required', 'string', 'max:255',
+                Rule::unique('courses')->ignore($course->id, 'course_id')->where(function ($query) use ($request) {
                     return $query->where('course_name', $request->course_name)
                                  ->where('credits', $request->credits);
                 }),
             ],
-            'credits' => 'required|integer',
+            'credits' => 'required|integer|min:1',
         ]);
 
-        $course->update($request->all());
+        $course->update($validatedData);
+        $course->refresh(); // Refresh to get the latest data included computed properties if any
 
-        return redirect()->route('courses.index')
-                        ->with('success','Course updated successfully');
-    }
-
-    public function destroy(Course $course)
-    {
-        $course->delete();
-
-        return redirect()->route('courses.index')
-                        ->with('success','Course deleted successfully');
-    }
-
-    public function manageEnrollment(Course $course)
-    {
-        $enrolledStudents = $course->takes()->with('student.user')->get()->map(function ($take) {
-            return $take->student;
-        });
-
-        $enrolledStudentIds = $enrolledStudents->pluck('student_id')->toArray();
-
-        $availableStudents = \App\Models\Student::whereNotIn('student_id', $enrolledStudentIds)
-                                            ->with('user')
-                                            ->get();
-
-        return view('courses.manage-enrollment', compact('course', 'enrolledStudents', 'availableStudents'));
-    }
-
-    public function enrollStudent(Request $request, Course $course)
-    {
-        $request->validate([
-            'student_id' => 'required|exists:students,student_id',
-        ]);
-
-        // Check if student is already enrolled
-        if ($course->takes()->where('student_id', $request->student_id)->exists()) {
-            return back()->with('error', 'Student is already enrolled in this course.');
+        if ($request->ajax()) {
+            return response()->json(['success' => 'Course updated successfully.', 'course' => $course]);
         }
 
-        \App\Models\Take::create([
-            'student_id' => $request->student_id,
-            'course_id' => $course->course_id,
-            'enroll_date' => now(),
-        ]);
-
-        return back()->with('success', 'Student enrolled successfully.');
+        return redirect()->route('courses.index')->with('success', 'Course updated successfully');
     }
 
-    public function unenrollStudent(Course $course, \App\Models\Student $student)
+    public function destroy(Request $request, Course $course)
     {
-        $take = \App\Models\Take::where('course_id', $course->course_id)
-                                ->where('student_id', $student->student_id)
-                                ->first();
-
-        if ($take) {
-            $take->delete();
-            return back()->with('success', 'Student unenrolled successfully.');
+        try {
+            $course->delete();
+            if ($request->ajax()) {
+                return response()->json(['success' => 'Course deleted successfully.']);
+            }
+            return redirect()->route('courses.index')->with('success', 'Course deleted successfully');
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json(['error' => 'Failed to delete course.'], 500);
+            }
+            return redirect()->route('courses.index')->with('error', 'Failed to delete course.');
         }
-
-        return back()->with('error', 'Enrollment not found.');
     }
 }

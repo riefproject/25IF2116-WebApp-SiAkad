@@ -102,6 +102,7 @@
                         </div>
 
                         <div x-show="tab === 'enrollment_list'" class="mt-8">
+                            <div id="enrollment-notifications-container"></div>
                             {{-- Available Courses Section --}}
                             <h2 class="text-xl font-bold mb-4">Available Courses</h2>
                             <div class="mb-4">
@@ -117,52 +118,34 @@
                             @if ($availableCourses->isEmpty())
                                 <p class="text-gray-400">No new courses available for enrollment.</p>
                             @else
-                                <form action="{{ route('enroll.store') }}" method="POST" class="mt-6">
+                                <form id="bulk-enroll-form" class="mt-6">
                                     @csrf
                                     <div class="mt-6 overflow-x-auto">
                                         <table class="min-w-full divide-y divide-gray-700">
                                             <thead class="bg-gray-700">
                                                 <tr>
                                                     <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-200 uppercase tracking-wider">
-                                                        <input type="checkbox" id="selectAllCourses" class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out">
+                                                        <input type="checkbox" id="select-all-courses" class="form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out">
                                                     </th>
                                                     <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-200 uppercase tracking-wider">
-                                                        <a href="{{ route('enroll.index', array_merge(request()->query(), ['sort_by' => 'course_name', 'sort_direction' => (request('sort_by') === 'course_name' && request('sort_direction') === 'asc' ? 'desc' : 'asc')])) }}" class="flex items-center justify-center">
-                                                            Course Name
-                                                            @if (request('sort_by') === 'course_name')
-                                                                @if (request('sort_direction') === 'asc')
-                                                                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
-                                                                @else
-                                                                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                                                @endif
-                                                            @endif
-                                                        </a>
+                                                        Course Name
                                                     </th>
                                                     <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-200 uppercase tracking-wider">
-                                                        <a href="{{ route('enroll.index', array_merge(request()->query(), ['sort_by' => 'credits', 'sort_direction' => (request('sort_by') === 'credits' && request('sort_direction') === 'asc' ? 'desc' : 'asc')])) }}" class="flex items-center justify-center">
-                                                            Credits
-                                                            @if (request('sort_by') === 'credits')
-                                                                @if (request('sort_direction') === 'asc')
-                                                                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
-                                                                @else
-                                                                    <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                                                @endif
-                                                            @endif
-                                                        </a>
+                                                        Credits
                                                     </th>
                                                     <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-200 uppercase tracking-wider">Status</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="bg-gray-800 divide-y divide-gray-700">
                                                 @foreach ($availableCourses as $course)
-                                                    <tr>
+                                                    <tr id="course-row-{{ $course->course_id }}">
                                                         <td class="px-6 py-4 whitespace-nowrap text-center">
                                                             <input type="checkbox" name="courses[]" value="{{ $course->course_id }}"
                                                                 class="course-checkbox form-checkbox h-5 w-5 text-indigo-600 transition duration-150 ease-in-out">
                                                         </td>
                                                         <td class="px-6 py-4 whitespace-nowrap text-gray-100 text-left">{{ $course->course_name }}</td>
                                                         <td class="px-6 py-4 whitespace-nowrap text-gray-100 text-center">{{ $course->credits }}</td>
-                                                        <td class="px-6 py-4 whitespace-nowrap text-gray-100 text-center">
+                                                        <td class="px-6 py-4 whitespace-nowrap text-gray-100 text-center status-cell">
                                                             <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
                                                                 Available
                                                             </span>
@@ -173,7 +156,7 @@
                                         </table>
                                     </div>
                                     <div class="mt-6">
-                                        <x-primary-button type="submit">Enroll Selected Courses</x-primary-button>
+                                        <x-primary-button type="button" id="bulk-enroll-button">Enroll Selected Courses</x-primary-button>
                                     </div>
                                 </form>
                             @endif
@@ -184,14 +167,13 @@
         </div>
     </div>
 
+    <div id="enrollment-notifications" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
     @push('scripts')
         <script>
-            document.getElementById('selectAllCourses').addEventListener('change', function(e) {
-                let checkboxes = document.querySelectorAll('.course-checkbox:not(:disabled)');
-                for (let i = 0; i < checkboxes.length; i++) {
-                    checkboxes[i].checked = e.target.checked;
-                }
-            });
+            window.STUDENT_ID = {{ Auth::user()->student->student_id }};
+            window.CSRF_TOKEN = '{{ csrf_token() }}';
         </script>
+        <script src="{{ asset('js/enrollment-ajax.js') }}" defer></script>
     @endpush
 </x-app-layout>

@@ -6,16 +6,16 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100">
-                    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-6">{{ $course->course_name }}</h1>
+                    <h1 id="course-show-name" class="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-6">{{ $course->course_name }}</h1>
 
                     <div class="space-y-4">
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nama Mata Kuliah</p>
-                            <p class="mt-1 text-lg text-gray-900 dark:text-gray-100">{{ $course->course_name }}</p>
+                            <p id="course-show-name-p" class="mt-1 text-lg text-gray-900 dark:text-gray-100">{{ $course->course_name }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">SKS</p>
-                            <p class="mt-1 text-lg text-gray-900 dark:text-gray-100">{{ $course->credits }}</p>
+                            <p id="course-show-credits" class="mt-1 text-lg text-gray-900 dark:text-gray-100">{{ $course->credits }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Jumlah Mahasiswa Terdaftar</p>
@@ -27,12 +27,18 @@
                         <a href="{{ route('courses.index') }}">
                             <x-secondary-button>{{ __('Kembali ke Daftar Mata Kuliah') }}</x-secondary-button>
                         </a>
-                        <a href="{{ route('courses.manageEnrollment', $course->course_id) }}">
-                            <x-secondary-button>Kelola Mahasiswa</x-secondary-button>
-                        </a>
-                        <a href="{{ route('courses.edit', $course->course_id) }}">
-                            <x-primary-button>{{ __('Ubah') }}</x-primary-button>
-                        </a>
+                        <x-primary-button
+                            data-modal-trigger="enrollment"
+                            data-context="courses"
+                            data-id="{{ $course->course_id }}"
+                            data-name="{{ $course->course_name }}">
+                            {{ __('Kelola Mahasiswa') }}
+                        </x-primary-button>
+                        <x-primary-button
+                            class="edit-course-button"
+                            data-course-id="{{ $course->course_id }}">
+                            {{ __('Ubah') }}
+                        </x-primary-button>
                     </div>
                 </div>
             </div>

@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+.update-old-data {
+    @apply bg-red-100 dark:bg-red-900/50 p-2 rounded-md border border-red-200 dark:border-red-800;
+}
+
+.update-new-data {
+    @apply bg-green-100 dark:bg-green-900/50 p-2 rounded-md border border-green-200 dark:border-green-800;
+}

@@ -19,6 +19,10 @@ class AdminMiddleware
             return $next($request);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Unauthorized action.'], 403);
+        }
+
         abort(403, 'Unauthorized action.');
     }
 }
