@@ -113,93 +113,94 @@ Pembaruan ini merupakan langkah maju yang penting dalam meningkatkan kualitas in
 Berikut adalah tangkapan layar yang mendokumentasikan berbagai fitur dan alur kerja dalam sistem SiAkad:
 
 #### Dashboard Admin
-![Dashboard Admin](docs/img/admin_dashboard.png)
 Tampilan utama dashboard untuk administrator.
+![Dashboard Admin](docs/img/admin_dashboard.png)
 
 #### Manajemen Mahasiswa
-![Daftar Mahasiswa Admin](docs/img/admin_students.png)
 Halaman daftar mahasiswa yang dapat dikelola oleh admin.
+![Daftar Mahasiswa Admin](docs/img/admin_students.png)
 
-![Tambah Mahasiswa Admin](docs/img/admin_students_add.png)
 Formulir untuk menambahkan mahasiswa baru.
+![Tambah Mahasiswa Admin](docs/img/admin_students_add.png)
 
-![Tambah Mahasiswa Sukses Admin](docs/img/admin_students_add_success.png)
 Konfirmasi setelah berhasil menambahkan mahasiswa.
+![Tambah Mahasiswa Sukses Admin](docs/img/admin_students_add_success.png)
 
-![Edit Mahasiswa Admin](docs/img/admin_students_edit.png)
 Formulir untuk mengedit data mahasiswa.
+![Edit Mahasiswa Admin](docs/img/admin_students_edit.png)
 
-![Konfirmasi Edit Mahasiswa Admin](docs/img/admin_students_edit_confirmation.png)
 Konfirmasi sebelum menyimpan perubahan data mahasiswa.
+![Konfirmasi Edit Mahasiswa Admin](docs/img/admin_students_edit_confirmation.png)
 
-![Edit Mahasiswa Sukses Admin](docs/img/admin_students_edit_success.png)
 Pesan sukses setelah mengedit data mahasiswa.
+![Edit Mahasiswa Sukses Admin](docs/img/admin_students_edit_success.png)
 
-![Hapus Mahasiswa Konfirmasi Admin](docs/img/admin_students_delete_confirmation.png)
 Konfirmasi sebelum menghapus data mahasiswa.
+![Hapus Mahasiswa Konfirmasi Admin](docs/img/admin_students_delete_confirmation.png)
 
-![Hapus Mahasiswa Sukses Admin](docs/img/admin_students_delete_success.png)
 Pesan sukses setelah menghapus data mahasiswa.
+![Hapus Mahasiswa Sukses Admin](docs/img/admin_students_delete_success.png)
 
-![Tampilan Detail Mahasiswa Admin](docs/img/admin_students_show.png)
 Halaman detail informasi mahasiswa.
+![Tampilan Detail Mahasiswa Admin](docs/img/admin_students_show.png)
 
-![Enrollment Mahasiswa Admin](docs/img/admin_students_enrollment.png)
 Tampilan manajemen pendaftaran mata kuliah untuk mahasiswa tertentu.
+![Enrollment Mahasiswa Admin](docs/img/admin_students_enrollment.png)
 
-![Validasi Tambah Mahasiswa 1 Admin](docs/img/admin_student_add_validation1.png)
 Contoh pesan validasi saat menambahkan mahasiswa (kasus 1).
+![Validasi Tambah Mahasiswa 1 Admin](docs/img/admin_student_add_validation1.png)
 
-![Validasi Tambah Mahasiswa 2 Admin](docs/img/admin_student_add_validation2.png)
 Contoh pesan validasi saat menambahkan mahasiswa (kasus 2).
+![Validasi Tambah Mahasiswa 2 Admin](docs/img/admin_student_add_validation2.png)
 
 #### Manajemen Mata Kuliah
-![Daftar Mata Kuliah Admin](docs/img/admin_courses.png)
 Halaman daftar mata kuliah yang dapat dikelola oleh admin.
+![Daftar Mata Kuliah Admin](docs/img/admin_courses.png)
 
-![Tambah Mata Kuliah Admin](docs/img/admin_courses_add.png)
 Formulir untuk menambahkan mata kuliah baru.
+![Tambah Mata Kuliah Admin](docs/img/admin_courses_add.png)
 
-![Mata Kuliah Sukses Admin](docs/img/admin_courses_success.png)
 Konfirmasi setelah berhasil menambahkan mata kuliah.
+![Mata Kuliah Sukses Admin](docs/img/admin_courses_success.png)
 
-![Edit Mata Kuliah Admin](docs/img/admin_courses_edit.png)
 Formulir untuk mengedit data mata kuliah.
+![Edit Mata Kuliah Admin](docs/img/admin_courses_edit.png)
 
-![Konfirmasi Edit Mata Kuliah Admin](docs/img/admin_courses_edit_confirmation.png)
 Konfirmasi sebelum menyimpan perubahan data mata kuliah.
+![Konfirmasi Edit Mata Kuliah Admin](docs/img/admin_courses_edit_confirmation.png)
 
-![Edit Mata Kuliah Sukses Admin](docs/img/admin_courses_edit_success.png)
 Pesan sukses setelah mengedit data mata kuliah.
+![Edit Mata Kuliah Sukses Admin](docs/img/admin_courses_edit_success.png)
 
-![Tampilan Detail Mata Kuliah Admin](docs/img/admin_courses_show.png)
 Halaman detail informasi mata kuliah.
+![Tampilan Detail Mata Kuliah Admin](docs/img/admin_courses_show.png)
 
-![Pencarian Mata Kuliah Admin](docs/img/admin_courses_search.png)
 Tampilan hasil pencarian mata kuliah.
+![Pencarian Mata Kuliah Admin](docs/img/admin_courses_search.png)
 
-![Hapus Mata Kuliah Konfirmasi Admin](docs/img/admin_courses_delete_confirm.png)
 Konfirmasi sebelum menghapus data mata kuliah.
+![Hapus Mata Kuliah Konfirmasi Admin](docs/img/admin_courses_delete_confirm.png)
 
-![Hapus Mata Kuliah Sukses Admin](docs/img/admin_courses_delete_success.png)
 Pesan sukses setelah menghapus data mata kuliah.
+![Hapus Mata Kuliah Sukses Admin](docs/img/admin_courses_delete_success.png)
 
-![Edit Mahasiswa di Mata Kuliah Admin](docs/img/admin_courses_edit_students.png)
 Tampilan untuk mengelola mahasiswa yang terdaftar pada mata kuliah tertentu.
+![Edit Mahasiswa di Mata Kuliah Admin](docs/img/admin_courses_edit_students.png)
 
 #### Alur Mahasiswa
-![Daftar Enrollment Mahasiswa](docs/img/students_enroll_list.png)
 Halaman daftar mata kuliah yang tersedia untuk pendaftaran oleh mahasiswa.
+![Daftar Enrollment Mahasiswa](docs/img/students_enroll_list.png)
 
-![Enrollment Mahasiswa Sukses](docs/img/students_add_enrollment_success.png)
 Pesan sukses setelah mahasiswa berhasil mendaftar mata kuliah.
+![Enrollment Mahasiswa Sukses](docs/img/students_add_enrollment_success.png)
 
-![Logout Mahasiswa](docs/img/students_logout.png)
 Tampilan setelah mahasiswa berhasil logout.
+![Logout Mahasiswa](docs/img/students_logout.png)
+
+Tampilan konfirmasi logout untuk mahasiswa.
+![Konfirmasi Logout Mahasiswa](docs/img/admin_logout.png)
 
 #### Logout Admin
-![Logout Admin](docs/img/admin_logout.png)
-Tampilan setelah admin berhasil logout.
 
 ## 🛠️ Teknologi yang Digunakan
 
